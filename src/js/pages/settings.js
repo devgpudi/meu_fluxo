@@ -149,6 +149,26 @@ function generalTemplate(settings, selectedTheme) {
         </label>
         <label class="toggle-row">
           <span class="toggle-text">
+            <strong>Som nas notificações</strong>
+            <small>Reproduz um aviso sonoro suave e discreto ao exibir lembretes de vencimento.</small>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="settings-notification-sound" ${settings.notificationSound !== false ? 'checked' : ''}>
+            <span class="switch-track"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-text">
+            <strong>Confirmar lembretes com um clique</strong>
+            <small>Abre uma janela de aviso que só é liberada ao clicar em “Dar ciência”. Fechar a janela adia o lembrete por 10 minutos.</small>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="settings-reminder-acknowledgement" ${settings.reminderAcknowledgement !== false ? 'checked' : ''}>
+            <span class="switch-track"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-text">
             <strong>Continuar em segundo plano</strong>
             <small>Ao fechar a janela, o Meu Fluxo permanece na bandeja do sistema para lembrar você dos vencimentos.</small>
           </span>
@@ -157,7 +177,10 @@ function generalTemplate(settings, selectedTheme) {
             <span class="switch-track"></span>
           </span>
         </label>
-        <button type="button" class="btn btn-secondary btn-sm" data-test-notification>${icon('bell', 15)} Enviar notificação de teste</button>
+        <div class="notification-actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-play-notification-sound>${icon('volume', 15)} Ouvir som</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-test-notification>${icon('bell', 15)} Enviar notificação de teste</button>
+        </div>
       </div>
 
       <div class="settings-block">
@@ -559,6 +582,8 @@ export async function render(root, shell) {
     errorBox.textContent = '';
 
     const remindersEnabled = page.querySelector('#settings-reminders').checked;
+    const notificationSound = page.querySelector('#settings-notification-sound').checked;
+    const reminderAcknowledgement = page.querySelector('#settings-reminder-acknowledgement').checked;
     const runInBackground = page.querySelector('#settings-background').checked;
     const autoBackupEnabled = page.querySelector('#settings-auto-backup').checked;
     const backupFolder = page.querySelector('#settings-backup-folder').value.trim();
@@ -588,6 +613,8 @@ export async function render(root, shell) {
       const saved = await api.saveSettings({
         theme,
         remindersEnabled,
+        notificationSound,
+        reminderAcknowledgement,
         runInBackground,
         autoBackupEnabled,
         backupFolder,
@@ -653,6 +680,19 @@ export async function render(root, shell) {
         await reloadCategories();
       } catch (error) {
         showToast(error.message || 'Não foi possível excluir a categoria.', 'error');
+      }
+      return;
+    }
+
+    if (target.closest('[data-play-notification-sound]')) {
+      const button = target.closest('[data-play-notification-sound]');
+      setButtonLoading(button, true, 'Tocando...');
+      try {
+        await api.playNotificationSound();
+      } catch (error) {
+        showToast(error.message || 'Não foi possível reproduzir o som.', 'error');
+      } finally {
+        setButtonLoading(button, false);
       }
       return;
     }

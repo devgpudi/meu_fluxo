@@ -42,6 +42,8 @@ fn persiste_dados_ao_fechar_e_reabrir_o_banco() {
         let mut app = settings::load(&conn).unwrap();
         app.theme = "dark".to_string();
         app.backup_keep = 10;
+        app.notification_sound = false;
+        app.reminder_acknowledgement = false;
         settings::save(&conn, &app).unwrap();
     }
 
@@ -57,6 +59,8 @@ fn persiste_dados_ao_fechar_e_reabrir_o_banco() {
         let app = settings::load(&conn).unwrap();
         assert_eq!(app.theme, "dark");
         assert_eq!(app.backup_keep, 10);
+        assert!(!app.notification_sound);
+        assert!(!app.reminder_acknowledgement);
     }
 }
 
@@ -125,6 +129,73 @@ fn lembretes_locais_nao_sao_duplicados_e_respeitam_configuracao() {
     assert_eq!(enabled.len(), 1);
     assert_eq!(enabled[0].transaction_id, target_id);
     assert!(enabled[0].title.contains("Recebimento"));
+}
+
+#[test]
+fn lembretes_exigem_ciencia_e_respeitam_adiamento() {
+    let mut conn = db::open_in_memory().unwrap();
+    let today = d(2026, 6, 10);
+    let due_id = commitments::create(
+        &mut conn,
+        &with_reminders(payable("Aluguel", 150_000, d(2026, 6, 13)), vec![3]),
+        today,
+    )
+    .unwrap();
+
+    let due = notification_service::take_due(&conn, today).unwrap();
+    assert_eq!(due.len(), 1);
+
+    let pending = notification_service::pending_acknowledgements(&conn, 1_000).unwrap();
+    assert_eq!(pending.len(), 1);
+    assert_eq!(pending[0].transaction_id, due_id);
+    assert_eq!(pending[0].description, "Aluguel");
+    assert_eq!(pending[0].amount_cents, 150_000);
+    assert_eq!(pending[0].due_date, d(2026, 6, 13));
+    assert_eq!(pending[0].days_before, 3);
+    let reminder_id = pending[0].id;
+
+    notification_service::snooze(&conn, reminder_id, 2_000).unwrap();
+    assert!(notification_service::pending_acknowledgements(&conn, 1_500)
+        .unwrap()
+        .is_empty());
+    assert_eq!(
+        notification_service::pending_acknowledgements(&conn, 2_000)
+            .unwrap()
+            .len(),
+        1
+    );
+
+    notification_service::snooze_due(&conn, 2_000, 3_000).unwrap();
+    assert!(notification_service::pending_acknowledgements(&conn, 2_500)
+        .unwrap()
+        .is_empty());
+    assert_eq!(
+        notification_service::pending_acknowledgements(&conn, 3_000)
+            .unwrap()
+            .len(),
+        1
+    );
+
+    notification_service::acknowledge(&conn, reminder_id).unwrap();
+    assert!(notification_service::pending_acknowledgements(&conn, 3_000)
+        .unwrap()
+        .is_empty());
+
+    // Com a confirmação desativada, o lembrete é registrado como já ciente.
+    let mut app = settings::load(&conn).unwrap();
+    app.reminder_acknowledgement = false;
+    settings::save(&conn, &app).unwrap();
+    commitments::create(
+        &mut conn,
+        &with_reminders(receivable("Bônus", 50_000, d(2026, 6, 15)), vec![5]),
+        today,
+    )
+    .unwrap();
+    let fired = notification_service::take_due(&conn, today).unwrap();
+    assert_eq!(fired.len(), 1);
+    assert!(notification_service::pending_acknowledgements(&conn, 100)
+        .unwrap()
+        .is_empty());
 }
 
 #[test]

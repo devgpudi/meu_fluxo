@@ -50,6 +50,11 @@ export const api = {
   getSettings: () => call('get_settings'),
   saveSettings: (settings) => call('save_settings', { settings }),
   sendTestNotification: () => call('send_test_notification'),
+  playNotificationSound: () => call('play_notification_sound'),
+  listPendingReminders: () => call('list_pending_reminders'),
+  acknowledgeReminder: (reminderId) => call('acknowledge_reminder', { reminderId }),
+  snoozeReminder: (reminderId, minutes = 10) =>
+    call('snooze_reminder', { reminderId, minutes }),
   getDataInfo: () => call('get_data_info'),
   quitApp: () => call('quit_app'),
   hideMainWindow: () => call('hide_main_window'),

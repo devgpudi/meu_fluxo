@@ -1,6 +1,7 @@
 mod commands;
 mod error;
 mod notifications;
+mod sound;
 mod state;
 mod tray;
 
@@ -47,6 +48,10 @@ pub fn run() {
             commands::settings::get_settings,
             commands::settings::save_settings,
             commands::settings::send_test_notification,
+            commands::settings::play_notification_sound,
+            commands::notifications::list_pending_reminders,
+            commands::notifications::acknowledge_reminder,
+            commands::notifications::snooze_reminder,
             commands::settings::get_data_info,
             commands::settings::quit_app,
             commands::settings::hide_main_window,
@@ -71,6 +76,11 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "ack" {
+                    api.prevent_close();
+                    notifications::handle_ack_window_close(window.app_handle());
+                    return;
+                }
                 let app = window.app_handle();
                 let state = app.state::<AppState>();
                 if state.quitting.load(Ordering::SeqCst) {

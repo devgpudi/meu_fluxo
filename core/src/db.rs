@@ -6,7 +6,7 @@ use rusqlite::{Connection, OptionalExtension};
 use crate::error::{CoreError, Result};
 
 pub const APPLICATION_ID: i64 = 0x4D464C58; // "MFLX"
-pub const SCHEMA_VERSION: i64 = 1;
+pub const SCHEMA_VERSION: i64 = 2;
 
 pub const REQUIRED_TABLES: [&str; 6] = [
     "transactions",
@@ -59,6 +59,10 @@ pub fn run_migrations(conn: &Connection) -> Result<()> {
     if current < 1 {
         conn.execute_batch(MIGRATION_V1)?;
         conn.pragma_update(None, "user_version", 1)?;
+    }
+    if current < 2 {
+        conn.execute_batch(MIGRATION_V2)?;
+        conn.pragma_update(None, "user_version", 2)?;
     }
     Ok(())
 }
@@ -183,9 +187,19 @@ INSERT OR IGNORE INTO categories (name, kind, color, created_at) VALUES
 INSERT OR IGNORE INTO application_settings (key, value, updated_at) VALUES
     ('theme', 'light', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     ('reminders_enabled', 'true', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    ('notification_sound', 'true', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    ('reminder_acknowledgement', 'true', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     ('run_in_background', 'true', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     ('auto_backup_enabled', 'false', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     ('backup_folder', '', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     ('backup_keep', '20', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     ('last_auto_backup', '', strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+"#;
+
+const MIGRATION_V2: &str = r#"
+ALTER TABLE notification_history ADD COLUMN acknowledged_at TEXT;
+ALTER TABLE notification_history ADD COLUMN snoozed_until INTEGER;
+
+-- Lembretes já disparados antes desta versão são tratados como cientes.
+UPDATE notification_history SET acknowledged_at = sent_at WHERE acknowledged_at IS NULL;
 "#;

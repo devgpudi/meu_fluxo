@@ -344,6 +344,10 @@ pub struct MonthlyTotals {
 pub struct AppSettings {
     pub theme: String,
     pub reminders_enabled: bool,
+    #[serde(default = "default_true")]
+    pub notification_sound: bool,
+    #[serde(default = "default_true")]
+    pub reminder_acknowledgement: bool,
     pub run_in_background: bool,
     pub auto_backup_enabled: bool,
     pub backup_folder: String,
@@ -351,11 +355,17 @@ pub struct AppSettings {
     pub last_auto_backup: String,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
             theme: "light".to_string(),
             reminders_enabled: true,
+            notification_sound: true,
+            reminder_acknowledgement: true,
             run_in_background: true,
             auto_backup_enabled: false,
             backup_folder: String::new(),
@@ -369,6 +379,22 @@ impl Default for AppSettings {
 #[serde(rename_all = "camelCase")]
 pub struct ReminderNotification {
     pub transaction_id: i64,
+    pub days_before: u32,
+    pub scheduled_date: NaiveDate,
+    pub title: String,
+    pub body: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingReminder {
+    pub id: i64,
+    pub transaction_id: i64,
+    #[serde(rename = "type")]
+    pub commitment_type: CommitmentType,
+    pub description: String,
+    pub amount_cents: i64,
+    pub due_date: NaiveDate,
     pub days_before: u32,
     pub scheduled_date: NaiveDate,
     pub title: String,

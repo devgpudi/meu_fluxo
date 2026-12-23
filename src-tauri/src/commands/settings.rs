@@ -27,23 +27,48 @@ pub fn get_settings(state: State<'_, AppState>) -> ApiResult<AppSettings> {
 
 #[tauri::command]
 pub fn save_settings(
+    app: AppHandle,
     state: State<'_, AppState>,
     mut settings: AppSettings,
 ) -> ApiResult<AppSettings> {
     let conn = lock_db(&state)?;
     let current = settings_service::load(&conn)?;
     settings.last_auto_backup = current.last_auto_backup;
-    Ok(settings_service::save(&conn, &settings)?)
+    let saved = settings_service::save(&conn, &settings)?;
+    let ack_disabled =
+        current.reminder_acknowledgement && !saved.reminder_acknowledgement;
+    let reminders_disabled = current.reminders_enabled && !saved.reminders_enabled;
+    if ack_disabled || reminders_disabled {
+        meu_fluxo_core::services::notifications::acknowledge_all_pending(&conn)?;
+    }
+    drop(conn);
+    crate::notifications::sync_acknowledgement_window(&app);
+    Ok(saved)
 }
 
 #[tauri::command]
-pub fn send_test_notification(app: AppHandle) -> ApiResult<()> {
+pub fn send_test_notification(app: AppHandle, state: State<'_, AppState>) -> ApiResult<()> {
     app.notification()
         .builder()
         .title("Meu Fluxo")
         .body("Notificações locais configuradas com sucesso. Nenhum dado sai do seu computador.")
         .show()
-        .map_err(|error| ApiError::new(format!("Não foi possível exibir a notificação: {error}")))
+        .map_err(|error| ApiError::new(format!("Não foi possível exibir a notificação: {error}")))?;
+
+    let sound_enabled = {
+        let conn = lock_db(&state)?;
+        settings_service::load(&conn)?.notification_sound
+    };
+    if sound_enabled {
+        crate::sound::play_notification_chime();
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn play_notification_sound() -> ApiResult<()> {
+    crate::sound::play_notification_chime();
+    Ok(())
 }
 
 #[tauri::command]

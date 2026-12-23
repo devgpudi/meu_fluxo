@@ -10,7 +10,7 @@ Aplicativo desktop para controle pessoal de recebimentos e pagamentos, com inter
 - **Calendário mensal** com visualização dos compromissos por dia.
 - **Histórico completo** pesquisável e ordenável.
 - **Relatórios** por período, comparativo mensal, resumo por categoria, saldo previsto e realizado, com exportação CSV.
-- **Lembretes locais** via notificações nativas do sistema operacional.
+- **Lembretes locais** via notificações nativas do sistema operacional, com som suave, janela de confirmação de ciência em primeiro plano e adiamento de 10 minutos até o clique em “Dar ciência”.
 - **Categorias personalizáveis** com nome, tipo e cor.
 - **Backup e restauração** com verificação de integridade, manifesto SHA-256, backup automático diário e retenção configurável. Antes de restaurar, um backup de segurança do estado atual é criado automaticamente.
 - **Tema claro e escuro**, executável com bandeja do sistema e instância única.

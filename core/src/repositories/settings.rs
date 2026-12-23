@@ -45,6 +45,16 @@ pub fn load(conn: &Connection) -> Result<AppSettings> {
             .cloned()
             .unwrap_or_else(|| defaults.theme.clone()),
         reminders_enabled: parse_bool(&values, "reminders_enabled", defaults.reminders_enabled),
+        notification_sound: parse_bool(
+            &values,
+            "notification_sound",
+            defaults.notification_sound,
+        ),
+        reminder_acknowledgement: parse_bool(
+            &values,
+            "reminder_acknowledgement",
+            defaults.reminder_acknowledgement,
+        ),
         run_in_background: parse_bool(&values, "run_in_background", defaults.run_in_background),
         auto_backup_enabled: parse_bool(
             &values,
@@ -81,6 +91,16 @@ pub fn save(conn: &Connection, settings: &AppSettings) -> Result<AppSettings> {
         conn,
         "reminders_enabled",
         if settings.reminders_enabled { "true" } else { "false" },
+    )?;
+    set(
+        conn,
+        "notification_sound",
+        if settings.notification_sound { "true" } else { "false" },
+    )?;
+    set(
+        conn,
+        "reminder_acknowledgement",
+        if settings.reminder_acknowledgement { "true" } else { "false" },
     )?;
     set(
         conn,
