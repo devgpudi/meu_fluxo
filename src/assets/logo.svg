@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="176" fill="url(#shine)"/>
+  <path d="M132 348 L204 262 L284 318 L380 174" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="132" cy="348" r="24" fill="#ffffff"/>
+  <circle cx="204" cy="262" r="24" fill="#ffffff"/>
+  <circle cx="284" cy="318" r="24" fill="#ffffff"/>
+  <circle cx="380" cy="174" r="30" fill="#ffffff"/>
+  <circle cx="380" cy="174" r="14" fill="#0d9488"/>
+  <path d="M132 404 H380" stroke="#ffffff" stroke-opacity="0.35" stroke-width="14" stroke-linecap="round"/>
+</svg>

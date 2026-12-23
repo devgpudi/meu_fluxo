@@ -1,0 +1,19 @@
+{
+  "name": "meu-fluxo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Meu Fluxo — gerenciador desktop 100% local e offline de recebimentos e pagamentos pessoais.",
+  "license": "MIT",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:windows": "tauri build --bundles nsis,msi",
+    "check": "cargo check --workspace",
+    "test": "cargo test -p meu_fluxo_core"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
